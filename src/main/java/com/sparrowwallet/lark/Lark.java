@@ -115,6 +115,10 @@ public class Lark {
                 HardwareClient hardwareClient = null;
                 try {
                     hardwareClient = HardwareType.fromHidDevice(hidDevice);
+                    if(hardwareClient instanceof ColdcardClient) {
+                        //Coldcard is not supported for Groestlcoin
+                        continue;
+                    }
                     if(hardwareClient instanceof BitBox02Client) {
                         //BitBox02 firmware supports Bitcoin only and has no Groestlcoin coin type
                         continue;

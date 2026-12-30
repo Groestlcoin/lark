@@ -4,13 +4,11 @@ Lark is a Java library for interacting with USB hardware wallets for Groestlcoin
 The initial implementation is a port of the Groestlcoin [HWI](https://github.com/Groestlcoin/HWI) fork, but the library has since been extended to support additional functionality.
 
 The following hardware wallets support Groestlcoin and are available through Lark:
-- Coldcard
 - Trezor
 - Ledger
 - Keepkey
-- OneKey (Classic 1S and Pro)
 
-BitBox02 and Jade are not supported for Groestlcoin and are skipped during enumeration.
+Coldcard, BitBox02, Jade and OneKey (Classic 1S and Pro) are not supported for Groestlcoin and are skipped during enumeration.
 
 ## Example usage
 

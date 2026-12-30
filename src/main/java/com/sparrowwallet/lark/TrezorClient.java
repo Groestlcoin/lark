@@ -94,6 +94,9 @@ public class TrezorClient extends HardwareClient {
 
         this.trezorModel = trezorDevice.getModel();
         this.model = trezorDevice.getModel().getWalletModel();
+        if(this.trezorModel == TrezorModel.ONEKEY_CLASSIC_1S || this.trezorModel == TrezorModel.ONEKEY_PRO) {
+            throw new DeviceNotFoundException("OneKey is not supported for Groestlcoin");
+        }
         this.label = trezorDevice.getFeatures().getLabel();
         this.needsPinSent = trezorDevice.getFeatures().getPinProtection() && !trezorDevice.getFeatures().getUnlocked();
         if(trezorDevice.getModel().equals(TrezorModel.T1B1) || trezorDevice.getModel().equals(TrezorModel.KEEPKEY) || trezorDevice.getModel().equals(TrezorModel.ONEKEY_CLASSIC_1S)) {
