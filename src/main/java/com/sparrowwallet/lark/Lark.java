@@ -115,6 +115,10 @@ public class Lark {
                 HardwareClient hardwareClient = null;
                 try {
                     hardwareClient = HardwareType.fromHidDevice(hidDevice);
+                    if(hardwareClient instanceof BitBox02Client) {
+                        //BitBox02 firmware supports Bitcoin only and has no Groestlcoin coin type
+                        continue;
+                    }
                     hardwareClient.setWalletNames(walletNames);
                     if(hardwareClient instanceof BitBox02Client bitBox02Client && bitBoxNoiseConfig != null) {
                         bitBox02Client.setNoiseConfig(bitBoxNoiseConfig);
@@ -155,6 +159,10 @@ public class Lark {
             HardwareClient hardwareClient = null;
             try {
                 hardwareClient = HardwareType.fromSerialPort(serialPort, httpClientService);
+                if(hardwareClient instanceof JadeClient) {
+                    //Jade firmware supports Bitcoin only and has no Groestlcoin network parameters
+                    continue;
+                }
                 hardwareClient.setWalletNames(walletNames);
                 if(foundClients.add(hardwareClient) && clientOperation != null && clientOperation.matches(hardwareClient)) {
                     clientOperation.apply(hardwareClient);

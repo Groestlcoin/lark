@@ -2,6 +2,7 @@ package com.sparrowwallet.lark;
 
 import com.sparrowwallet.drongo.KeyDerivation;
 import com.sparrowwallet.drongo.KeyPurpose;
+import com.sparrowwallet.drongo.Network;
 import com.sparrowwallet.drongo.Utils;
 import com.sparrowwallet.drongo.address.Address;
 import com.sparrowwallet.drongo.policy.Policy;
@@ -23,6 +24,14 @@ import java.util.List;
 import java.util.Map;
 
 public class TrezorClientTest {
+    @Test
+    public void testGroestlcoinCoinNames() {
+        CapturingTrezorDevice trezorDevice = new CapturingTrezorDevice();
+        Assertions.assertEquals("Groestlcoin", trezorDevice.getCoinName(Network.MAINNET));
+        Assertions.assertEquals("Groestlcoin Testnet", trezorDevice.getCoinName(Network.TESTNET));
+        Assertions.assertEquals("Groestlcoin Testnet", trezorDevice.getCoinName(Network.REGTEST));
+    }
+
     @Test
     public void testChangeFollowsSigningAccount() throws Exception {
         assertChangeFollowsSigningAccount(ScriptType.P2WSH, TrezorMessageBitcoin.OutputScriptType.PAYTOWITNESS);
@@ -100,7 +109,7 @@ public class TrezorClientTest {
         wallet.updateTransactions(Map.of(funding.getTxId(), new BlockTransaction(funding.getTxId(), 800000, new Date(), 0L, funding)));
         addressNode.getTransactionOutputs().add(new BlockTransactionHashIndex(funding.getTxId(), 800000, new Date(), 0L, 0, 1_000_000L));
 
-        Payment payment = new Payment(Address.fromString("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"), "Payment", 100_000L, false);
+        Payment payment = new Payment(Address.fromString("grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5"), "Payment", 100_000L, false);
         TransactionParameters params = new TransactionParameters(List.of(new PriorityUtxoSelector(800006)), Collections.emptyList(), List.of(payment), Collections.emptyList(),
                 Collections.emptySet(), 10.0d, 1.0d, 1.0d, null, 800006, false, false, true);
         WalletTransaction walletTransaction = wallet.createWalletTransaction(params);

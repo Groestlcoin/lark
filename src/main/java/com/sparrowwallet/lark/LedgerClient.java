@@ -41,7 +41,12 @@ public class LedgerClient extends HardwareClient {
         try {
             NewLedgerDevice newLedgerDevice = new NewLedgerDevice(new HIDTransport(hidDevice));
             LedgerDevice.LedgerVersion ledgerVersion = newLedgerDevice.getVersion();
+            if(!ledgerVersion.name().equals("Groestlcoin") && !ledgerVersion.name().equals("Groestlcoin Test") && !ledgerVersion.name().equals("app")) {
+                throw new DeviceException("Ledger is not in either the Groestlcoin or Groestlcoin Testnet app");
+            }
             return ledgerVersion.isLegacy() ? new LegacyLedgerDevice(new HIDTransport(hidDevice), ledgerVersion) : newLedgerDevice;
+        } catch(DeviceException e) {
+            throw e;
         } catch(Exception e) {
             throw new DeviceException(e.getMessage(), e);
         }
@@ -358,10 +363,7 @@ public class LedgerClient extends HardwareClient {
         if(!path.get(0).equals(standard.get(0))) {
             return false;
         }
-        if(Network.get() == Network.MAINNET && !path.get(1).equals(ChildNumber.ZERO_HARDENED)) {
-            return false;
-        }
-        if(Network.get() != Network.MAINNET && !path.get(1).equals(ChildNumber.ONE_HARDENED)) {
+        if(!path.get(1).equals(standard.get(1))) {
             return false;
         }
         if(!path.get(3).equals(ChildNumber.ZERO) && !path.get(3).equals(ChildNumber.ONE)) {
@@ -411,7 +413,7 @@ public class LedgerClient extends HardwareClient {
                     case P2PKH -> "pkh(@0/**)";
                     case P2WPKH -> "wpkh(@0/**)";
                     case P2SH_P2WPKH -> "sh(wpkh(@0/**))";
-                    case P2TR -> throw new DeviceException("Taproot is not supported by this version of the Bitcoin App");
+                    case P2TR -> throw new DeviceException("Taproot is not supported by this version of the Groestlcoin App");
                     default -> throw new IllegalArgumentException("Unexpected script type: " + scriptType);
                 };
 
@@ -436,15 +438,15 @@ public class LedgerClient extends HardwareClient {
     String displayMultisigAddress(OutputDescriptor outputDescriptor) throws DeviceException {
         try(LedgerDevice ledgerDevice = getLedgerDevice(hidDevice)) {
             if(ledgerDevice instanceof LegacyLedgerDevice) {
-                throw new DeviceException("Displaying multisignature addresses is not supported by this version of the Bitcoin App");
+                throw new DeviceException("Displaying multisignature addresses is not supported by this version of the Groestlcoin App");
             }
 
             if(!outputDescriptor.getExtendedPublicKeys().stream().map(outputDescriptor::getChildDerivation).allMatch(this::isValidDerivationPath)) {
-                throw new DeviceException("Ledger Bitcoin app requires all derivation paths to end with /0/*, or all with /1/* for multisig");
+                throw new DeviceException("Ledger Groestlcoin app requires all derivation paths to end with /0/*, or all with /1/* for multisig");
             }
 
             if(outputDescriptor.getExtendedPublicKeys().stream().map(outputDescriptor::getKeyDerivation).anyMatch(kd -> kd.getDerivation().size() > 4)) {
-                throw new DeviceException("Ledger Bitcoin app requires extended keys with derivation length at most 4");
+                throw new DeviceException("Ledger Groestlcoin app requires extended keys with derivation length at most 4");
             }
 
             List<String> keyExprs = outputDescriptor.copy(false).getExtendedPublicKeys().stream()

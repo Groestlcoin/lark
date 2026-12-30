@@ -390,12 +390,12 @@ public class TrezorDevice implements Closeable, ProtocolCallbacks {
 
     public String getCoinName(Network network) {
         if(network == Network.MAINNET) {
-            return "Bitcoin";
-        } else if(network == Network.REGTEST && !model.equals(TrezorModel.KEEPKEY)) {
-            return "Regtest";
+            return "Groestlcoin";
+        } else if(model != null && model.equals(TrezorModel.KEEPKEY)) {
+            return "GRS Testnet";
         }
 
-        return "Testnet";
+        return "Groestlcoin Testnet";
     }
 
     public <T extends Message> T call(Message message, Class<T> toValueType) throws DeviceException {
